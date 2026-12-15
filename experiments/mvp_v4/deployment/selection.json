@@ -1,0 +1,50 @@
+{
+  "model_dir": "models/v3",
+  "evaluation_name": "v3_dual",
+  "model_version": "v3_weights_v4_policy",
+  "reason": "retain existing weights: new intent-selected dual did not improve misses in any compared grid cell, usually increased review, and reduced source coverage",
+  "scope": "model and default choice based on reused development comparisons, not an independent final test; default confirmed after evaluation",
+  "grid_comparison": {
+    "L_n": {
+      "new_lower": 0,
+      "equal": 16,
+      "new_higher": 32
+    },
+    "F_n": {
+      "new_lower": 20,
+      "equal": 20,
+      "new_higher": 8
+    },
+    "manual_n": {
+      "new_lower": 5,
+      "equal": 4,
+      "new_higher": 39
+    },
+    "human_risk_pass": {
+      "new_lower": 0,
+      "equal": 34,
+      "new_higher": 14
+    },
+    "human_normal_flag": {
+      "new_lower": 0,
+      "equal": 34,
+      "new_higher": 14
+    },
+    "source_decided": {
+      "new_lower": 48,
+      "equal": 0,
+      "new_higher": 0
+    }
+  },
+  "default_policy": "a0.005_b0.005_r0",
+  "inputs": {
+    "models/v3/model_bundle.pt": "4dcc159b0756391f79bed532664147c3354050f09fda14d6ff75b5aaec2b14d3",
+    "models/v3/brand_policy.json": "837f66a96b36f2650c07244ee66666e11031d338df2554fc2b3a6fa21e4a70a4",
+    "results/v3/demo/calibration_predictions.csv": "85c7ff6e94cffd75df1ce68208bb6d6c26cca40254f55d9eae8430c5484c16c7",
+    "results/v3/demo/split.csv": "f347ddce575cef46957944808ef60dd6eb2438acdccde624c1af4935e434e7ae",
+    "experiments/cascade_v1/demo_calibration.csv": "c64b0f771ab27846aa95568e5708599a981206abeee2312222fe7b8294304585"
+  },
+  "default_mode": "full",
+  "default_rules_enabled": false,
+  "default_selection_protocol": "protocol_acceptance.json"
+}

@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "outer_prediction_counts": {
+    "roberta_weighted": 1711,
+    "tfidf": 1711,
+    "roberta_source_control": 1711,
+    "demo": 343
+  },
+  "inner_fits_checked": 48,
+  "protocol_sha256": "4eac48864e0cedc072b3379c9188d3a5bb7c70b252ff2c7cea321505125d374a",
+  "demo_bundle_sha256": "4dcc159b0756391f79bed532664147c3354050f09fda14d6ff75b5aaec2b14d3",
+  "checks": [
+    "frozen_protocol_code_data_hashes",
+    "raw_labels_retained",
+    "excluded_generators_absent",
+    "outer_group_isolation",
+    "calibration_not_in_fit_or_early_stop",
+    "exactly_once_calibration_per_outer_training_row",
+    "validation_fpr_constraint",
+    "validation_rejection_constraint",
+    "refit_budget_from_inner_only",
+    "test_prediction_ids",
+    "exactly_once_outer_test_per_sample",
+    "inference_training_brand_policy_identical",
+    "original_and_v2_preserved"
+  ]
+}

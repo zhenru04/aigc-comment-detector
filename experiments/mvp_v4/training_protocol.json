@@ -1,0 +1,25 @@
+{
+  "base_protocol_sha256": "a9aadb9e6eb6abf7975d25bdc867c9ab8e1653c8a0ee25c245a89ce3f74decc8",
+  "code_hashes": {
+    "fit.py": "4ea73f3fe99b0c46d2283ed97694c6e8d4c1ced9a5fb40788829bf3bf1d90ecf",
+    "train_compare.py": "38f2e04a39546490b8e4c0b3c6216b29fdb6cb09b252dc6f0c120d544d3dbc6f",
+    "common.py": "c438988f8070579eb4d1a943c207ecdba161f1db8afc33f331f09ed08602f62c",
+    "policy_eval.py": "19569133b108fe92cbbdd39430c95b02477a7d0f4ea6f5f38b4c015b1867c782"
+  },
+  "B": {
+    "seeds": [
+      42
+    ],
+    "methods": [
+      "intent_only",
+      "dual_intent_selected"
+    ],
+    "split": "reuse exact v3 fit/early_stop/calibration IDs",
+    "selection": "unweighted intent validation cross entropy for BOTH methods",
+    "training": "fresh original base; last two layers; v3 weights/LRs/12 epochs/patience retained",
+    "loss": "intent-only weighted CE; dual .5 source weighted CE + .5 intent weighted CE",
+    "expansion": "additional seeds deferred; one paired seed is not a stability claim"
+  },
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "default_budget": null
+}

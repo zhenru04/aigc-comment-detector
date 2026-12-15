@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC Text Analysis Terminal</title>
+    <style>
+        :root {
+            --bg-base: #0a0a0f;
+            --bg-panel: #12121a;
+            --bg-panel-hover: #1a1a24;
+            --accent: #00e5ff;
+            --accent-dim: rgba(0, 229, 255, 0.15);
+            --danger: #ff3366;
+            --danger-dim: rgba(255, 51, 102, 0.15);
+            --warning: #ffaa00;
+            --warning-dim: rgba(255, 170, 0, 0.15);
+            --success: #00e676;
+            --text-main: #e2e2eb;
+            --text-muted: #8a8a9f;
+            --border: #2a2a3a;
+            
+            --font-sans: 'Inter', system-ui, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        .header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Panel */
+        .left-panel {
+            width: 45%;
+            padding: 1.5rem;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        textarea {
+            flex: 1;
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            padding: 1rem;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s;
+            line-height: 1.5;
+        }
+
+        textarea:focus { border-color: var(--accent); }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .shortcut-hint {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        button {
+            background-color: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button.primary {
+            background-color: var(--accent-dim);
+            color: var(--accent);
+            border-color: var(--accent);
+            font-weight: 600;
+            padding: 0.75rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button.primary:hover:not(:disabled) {
+            background-color: var(--accent);
+            color: var(--bg-base);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            display: none;
+            width: 14px;
+            height: 14px;
+            border: 2px solid currentColor;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        button.loading .spinner { display: inline-block; }
+
+        .examples-container {
+            height: 30%;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            overflow-y: auto;
+        }
+
+        .examples-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .example-btn {
+            text-align: left;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem;
+            border-left: 2px solid transparent;
+        }
+        
+        .example-btn:hover {
+            color: var(--text-main);
+            background-color: var(--bg-panel);
+            border-left-color: var(--accent);
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 55%;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .abstain-banner {
+            display: none;
+            background-color: var(--warning-dim);
+            border: 1px solid var(--warning);
+            color: var(--warning);
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* 2x2 Matrix */
+        .matrix-container {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 4px;
+            width: 200px;
+            height: 200px;
+            background-color: var(--border);
+            border: 1px solid var(--border);
+        }
+
+        .matrix-cell {
+            background-color: var(--bg-base);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            transition: all 0.5s ease;
+        }
+
+        .matrix-cell.active {
+            color: #fff;
+            box-shadow: inset 0 0 20px currentColor;
+            text-shadow: 0 0 10px currentColor;
+            z-index: 1;
+        }
+
+        .matrix-info {
+            margin-top: 1rem;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        /* Gauges */
+        .gauges-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .gauge-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 60px;
+            max-height: 60px;
+        }
+        .circle-bg {
+            fill: none;
+            stroke: var(--bg-base);
+            stroke-width: 3.8;
+        }
+        .circle {
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: square;
+            transition: stroke-dasharray 1s ease-out;
+        }
+        .percentage {
+            fill: var(--text-main);
+            font-family: var(--font-mono);
+            font-size: 0.5em;
+            text-anchor: middle;
+        }
+
+        .gauge-info { flex: 1; }
+        .gauge-title { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.2rem;}
+        .gauge-value { font-family: var(--font-mono); font-size: 1.1rem; }
+
+        /* Report & Evidence */
+        .report-section {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .kv-grid {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: 0.5rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        .kv-key { color: var(--text-muted); }
+        .kv-value { color: var(--text-main); }
+        .status-flag {
+            display: inline-block;
+            padding: 0.1rem 0.4rem;
+            border: 1px solid currentColor;
+            text-transform: uppercase;
+        }
+
+        .evidence-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            border: 1px solid;
+            background-color: var(--bg-base);
+        }
+
+        /* Tier Colors */
+        .tag.tier-gold { color: var(--warning); border-color: var(--warning); }
+        .tag.tier-mid { color: var(--accent); border-color: var(--accent); }
+        .tag.tier-low { color: var(--text-muted); border-color: var(--border); }
+
+        /* Footer */
+        .footer {
+            padding: 0.5rem 1.5rem;
+            border-top: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        .hidden { display: none !important; }
+        .error-msg { color: var(--danger); font-family: var(--font-mono); font-size: 0.85rem; margin-top: 0.5rem;}
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-title">SOC // TEXT-INTENT-DETECTION-SYSTEM</div>
+        <div id="status-indicator">SYS_READY</div>
+    </header>
+
+    <main class="main-container">
+        <section class="left-panel">
+            <div class="input-wrapper">
+                <p style="color:var(--text-muted);font-size:0.8rem;line-height:1.6">输入中文评论，查看来源与操纵风险。结果供审核预筛；AI生成不等于有害。</p>
+                <div style="display:flex;gap:0.7rem;flex-wrap:wrap;margin:0.8rem 0;font-size:0.8rem">
+<label>演示策略 <select id="budget-select" style="background:#161621;color:#eee;padding:0.4rem"><option value="">请选择内层错误目标</option></select></label>
+<label>模式 <select id="mode-select" style="background:#161621;color:#eee;padding:0.4rem"><option value="full">完整双头判断</option><option value="cascade">低成本初筛（部分来源未评估）</option></select></label>
+<label><input type="checkbox" id="rules-select">沿用旧规则，仅升级待复核</label>
+</div><p style="font-size:0.75rem;color:var(--text-muted)">默认全量双头，漏放/误标目标均0.5%，规则和低成本模式关闭；开发评估后选定，不是线上保证。来源仅作账号汇总辅助信号，保留未知量，不据单条处罚。</p><textarea id="text-input" placeholder="输入待检测文本，或从下方示例中选择..."></textarea>
+                <div class="controls">
+                    <span class="shortcut-hint">Ctrl + Enter 提交</span>
+                    <div>
+                        <span id="error-output" class="error-msg" style="margin-right: 1rem;"></span>
+                        <button id="submit-btn" class="primary">
+                            <span class="spinner"></span>
+                            <span class="btn-text">ANALYZE</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="examples-container">
+                <div class="section-title">PRESETS / 预置示例</div>
+                <div class="examples-list" id="examples-list">
+                    </div>
+            </div>
+        </section>
+
+        <section class="right-panel">
+            
+            <div id="abstain-banner" class="abstain-banner">
+                [!] 需要人工复核：意图尚未自动完成。<br>
+                <span id="abstain-reason" style="color: var(--text-main); margin-top: 0.5rem; display: block;"></span>
+            </div>
+
+            <div class="analysis-grid">
+                <div class="matrix-container">
+                    <div class="matrix">
+                        <div class="matrix-cell" id="cell-Q2" title="AI来源 · 正常">Q2</div>
+                        <div class="matrix-cell" id="cell-Q1" title="AI来源 · 疑似操纵">Q1</div>
+                        <div class="matrix-cell" id="cell-Q4" title="人类来源 · 正常">Q4</div>
+                        <div class="matrix-cell" id="cell-Q3" title="人类来源 · 疑似操纵">Q3</div>
+                    </div>
+                    <div class="matrix-info">
+                        <div id="matrix-name">-</div>
+                        <div id="matrix-action" style="color: var(--text-muted); font-size: 0.75rem; margin-top:0.2rem">-</div>
+                    </div>
+                </div>
+
+                <div class="gauges-container">
+                    <div class="gauge-card">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="gauge-source-circle" stroke="var(--accent)" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <text x="18" y="20.35" class="percentage" id="gauge-source-val">0%</text>
+                        </svg>
+                        <div class="gauge-info">
+                            <div class="gauge-title">AI 来源概率</div>
+                            <div class="gauge-value" id="roberta-source-pred">-</div>
+                        </div>
+                    </div>
+
+                    <div class="gauge-card">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="gauge-intent-circle" stroke="var(--danger)" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <text x="18" y="20.35" class="percentage" id="gauge-intent-val">0%</text>
+                        </svg>
+                        <div class="gauge-info">
+                            <div class="gauge-title">操纵意图概率</div>
+                            <div class="gauge-value" id="roberta-intent-pred">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-section">
+                <div class="section-title">THREAT INTELLIGENCE REPORT</div>
+                <div class="kv-grid">
+                    <span class="kv-key">DECISION:</span>
+                    <span class="kv-value"><span id="res-decision" class="status-flag">-</span></span>
+                    
+                    <span class="kv-key">FINAL INTENT:</span>
+                    <span class="kv-value" id="res-intent">-</span>
+
+                    <span class="kv-key">RULE RISK SCORE:</span>
+                    <span class="kv-value" id="res-risk-score">-</span>
+                </div>
+
+                <div class="section-title">EVIDENCE CHAIN (TEXT OBSERVABLES)</div>
+                <div class="evidence-tags" id="evidence-container">
+                    <span class="text-muted" style="font-family: var(--font-mono); font-size:0.8rem">Awaiting analysis...</span>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div id="model-version">MODEL: Fetching...</div>
+        <div id="model-metrics">METRICS: -</div>
+        <div style="width:100%">独立训练的演示模型；页脚为相同策略下的外层开发评估。自动完成分类不等于删除评论或处罚账号。</div>
+    </footer>
+
+    <script>
+        // ── Config ────────────────────────────────────────────────────────────
+        // 后端现在同时托管本页面，所以默认走同源相对路径 —— 不需要改任何东西。
+        // 只有在你把 index.html 单独用 file:// 打开、或丢到别的端口时，
+        // 才会退回到 FALLBACK_ORIGIN。也可以用 ?api=http://x.x.x.x:5000 临时指定。
+        const API_BASE = (() => {
+            const override = new URLSearchParams(location.search).get('api');
+            if (override) return override.replace(/\/+$/, '') + '/api';
+            if (location.protocol === 'http:' || location.protocol === 'https:') return '/api';
+            return 'http://127.0.0.1:5001/api';   // file:// 打开时的兜底
+        })();
+
+        // DOM Elements
+        const DOM = {
+            input: document.getElementById('text-input'),
+            btnSubmit: document.getElementById('submit-btn'),
+            errorOut: document.getElementById('error-output'),
+            examplesList: document.getElementById('examples-list'),
+            abstainBanner: document.getElementById('abstain-banner'),
+            abstainReason: document.getElementById('abstain-reason'),
+            matrixCells: document.querySelectorAll('.matrix-cell'),
+            matrixName: document.getElementById('matrix-name'),
+            matrixAction: document.getElementById('matrix-action'),
+            gSourceCircle: document.getElementById('gauge-source-circle'),
+            gSourceVal: document.getElementById('gauge-source-val'),
+            gSourcePred: document.getElementById('roberta-source-pred'),
+            gIntentCircle: document.getElementById('gauge-intent-circle'),
+            gIntentVal: document.getElementById('gauge-intent-val'),
+            gIntentPred: document.getElementById('roberta-intent-pred'),
+            resDecision: document.getElementById('res-decision'),
+            resIntent: document.getElementById('res-intent'),
+            resRiskScore: document.getElementById('res-risk-score'),
+            evidenceContainer: document.getElementById('evidence-container'),
+            modelVersion: document.getElementById('model-version'),
+            modelMetrics: document.getElementById('model-metrics'),
+            statusIndicator: document.getElementById('status-indicator')
+        };
+
+        let BACKEND_ONLINE = false;
+
+        // Initialize
+        async function init() {
+            bindEvents();
+            setStatus('CONNECTING', 'var(--text-muted)');
+            await checkHealth();
+            if (BACKEND_ONLINE) {
+                await Promise.all([fetchExamples(), fetchModelInfo()]);
+            }
+        }
+
+        function setStatus(text, color) {
+            DOM.statusIndicator.textContent = text;
+            DOM.statusIndicator.style.color = color;
+        }
+
+        // 探活：这是唯一需要判断"前后端有没有接上"的地方。
+        // status=ok       → 模型全部就绪
+        // status=degraded → 后端活着但 RoBERTa 没加载（demo 模式或模型文件缺失）
+        // 抓到异常        → 后端根本没起来，给出可直接照做的提示
+        async function checkHealth() {
+            try {
+                const res = await fetch(`${API_BASE}/health`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const h = await res.json();
+                BACKEND_ONLINE = true;
+                if (h.status === 'ok') {
+                    setStatus(`SYS_READY // ${String(h.device || '').toUpperCase()}`, 'var(--success)');
+                } else {
+                    setStatus('DEGRADED // RULES_ONLY', 'var(--warning)');
+                    DOM.errorOut.textContent = h.detail || 'RoBERTa 未加载，当前仅规则引擎可用';
+                }
+            } catch (err) {
+                BACKEND_ONLINE = false;
+                setStatus('BACKEND_OFFLINE', 'var(--danger)');
+                DOM.examplesList.innerHTML =
+                    '<span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.78rem;line-height:1.6">'
+                    + '后端未连接 (' + API_BASE + ')<br>'
+                    + '在项目根目录运行：<br>&nbsp;&nbsp;start_mvp_v4.cmd<br>'
+                    + '然后刷新本页面。</span>';
+                DOM.modelVersion.textContent = 'MODEL: DISCONNECTED';
+            }
+        }
+
+        function bindEvents() {
+            DOM.btnSubmit.addEventListener('click', handleAnalyze);
+            DOM.input.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') handleAnalyze();
+            });
+        }
+
+        // API Calls
+        async function fetchExamples() {
+            try {
+                const res = await fetch(`${API_BASE}/examples`);
+                if (!res.ok) throw new Error('Failed to load examples');
+                const data = await res.json();
+                renderExamples(data);
+            } catch (err) {
+                console.warn(err);
+                DOM.examplesList.innerHTML = '<span style="color:var(--text-muted)">Examples unavailable.</span>';
+            }
+        }
+
+        let MODEL_INFO = null;
+        function selectedPolicy() {
+            const budget = document.getElementById('budget-select').value;
+            return budget ? budget + '_r' + Number(document.getElementById('rules-select').checked) : '';
+        }
+        function updateMetrics() {
+            if (!MODEL_INFO) return;
+            const p = MODEL_INFO.policies[selectedPolicy()];
+            if (!p) { DOM.modelMetrics.textContent = '请选择演示策略；没有预选的产品错误预算。'; return; }
+            const mode = document.getElementById('mode-select').value;
+            const r = MODEL_INFO.results.find(x => x.alpha === p.alpha && x.beta === p.beta && x.rules === p.rules_enabled && x.mode === mode);
+            if (!r) { DOM.modelMetrics.textContent = '对应评估尚未完成'; return; }
+            DOM.modelMetrics.textContent = `外层开发评估：风险漏放 ${r.L.events}/${r.L.n} · 正常误标 ${r.F.events}/${r.F.n} · 真人正常误标 ${r.human_normal.flag}/${r.human_normal.n} · 真人正常必审 ${r.human_normal.review}/${r.human_normal.n} · 必审 ${r.manual_n}/${r.n} · 来源已判断 ${r.source.decided}/${r.n}`;
+            DOM.modelMetrics.title = MODEL_INFO.note;
+        }
+        async function fetchModelInfo() {
+            try {
+                const res = await fetch(`${API_BASE}/model_info`);
+                if (!res.ok) throw new Error('无法读取模型信息');
+                MODEL_INFO = await res.json();
+                DOM.modelVersion.textContent = `MODEL: ${MODEL_INFO.version} // ${MODEL_INFO.architecture}`;
+                const select = document.getElementById('budget-select');
+                Object.entries(MODEL_INFO.policies).filter(([key,p]) => !p.rules_enabled).forEach(([key,p]) => {
+                    const opt = document.createElement('option');opt.value = key.replace(/_r0$/, '');
+                    opt.textContent = `漏放目标 ${(p.alpha*100).toFixed(1)}% / 误标目标 ${(p.beta*100).toFixed(1)}%`;
+                    select.appendChild(opt);
+                });
+                if (MODEL_INFO.default_policy && MODEL_INFO.policies[MODEL_INFO.default_policy]) {
+                    select.value = MODEL_INFO.default_policy.replace(/_r[01]$/, '');
+                    document.getElementById('rules-select').checked = MODEL_INFO.policies[MODEL_INFO.default_policy].rules_enabled;
+                    document.getElementById('mode-select').value = MODEL_INFO.default_mode || 'full';
+                }
+                ['budget-select','mode-select','rules-select'].forEach(id => document.getElementById(id).addEventListener('change', () => {resetUI();updateMetrics();}));
+                updateMetrics();
+            } catch (err) { DOM.modelVersion.textContent = 'MODEL: NOT READY'; }
+        }
+
+        async function handleAnalyze() {
+            const text = DOM.input.value.trim();
+            if (!text) return;
+            if (!selectedPolicy()) { DOM.errorOut.textContent = '请先选择演示策略'; return; }
+
+            setLoading(true);
+            resetUI();
+            DOM.errorOut.textContent = '';
+
+            try {
+                const res = await fetch(`${API_BASE}/detect`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, policy_id: selectedPolicy(), mode: document.getElementById('mode-select').value })
+                });
+
+                if (!res.ok) {
+                    const body = await res.json().catch(() => ({}));
+                    throw new Error(`HTTP ${res.status}: ${body.error || 'Backend Error'}`);
+                }
+
+                const data = await res.json();
+                processResult(data);
+            } catch (err) {
+                // 网络层失败 = 后端掉线，重跑一次探活把状态灯和提示同步过来
+                if (err instanceof TypeError) {
+                    await checkHealth();
+                    DOM.errorOut.textContent = '后端未连接，请先运行 start_mvp_v4.cmd';
+                } else {
+                    DOM.errorOut.textContent = err.message;
+                }
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // UI Updates
+        function setLoading(isLoading) {
+            if (isLoading) {
+                DOM.btnSubmit.classList.add('loading');
+                DOM.btnSubmit.disabled = true;
+                DOM.input.disabled = true;
+            } else {
+                DOM.btnSubmit.classList.remove('loading');
+                DOM.btnSubmit.disabled = false;
+                DOM.input.disabled = false;
+                DOM.input.focus();
+            }
+        }
+
+        function renderExamples(data) {
+            DOM.examplesList.innerHTML = '';
+            if (!Object.keys(data).length) {document.querySelector('.examples-container').style.display='none';return;}
+            Object.entries(data).forEach(([quadrant, items]) => {
+                items.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.className = 'example-btn';
+                    const display = item.text.length > 60 ? item.text.substring(0, 60) + '...' : item.text;
+                    btn.textContent = `[${quadrant}] ${display}`;
+                    btn.title = item.description || '';
+                    if (item.text.startsWith('【待替换')) { btn.disabled = true; btn.style.opacity = '0.5'; }
+                    btn.onclick = () => {
+                        DOM.input.value = item.text;
+                        DOM.input.focus();
+                    };
+                    DOM.examplesList.appendChild(btn);
+                });
+            });
+        }
+
+        function resetUI() {
+            DOM.abstainBanner.style.display = 'none';
+            DOM.matrixCells.forEach(cell => {
+                cell.classList.remove('active');
+                cell.style.backgroundColor = '';
+                cell.style.borderColor = '';
+            });
+            DOM.matrixName.textContent = '-';
+            DOM.matrixAction.textContent = '-';
+            
+            updateGauge(DOM.gSourceCircle, DOM.gSourceVal, 0);
+            DOM.gSourcePred.textContent = '-';
+            updateGauge(DOM.gIntentCircle, DOM.gIntentVal, 0);
+            DOM.gIntentPred.textContent = '-';
+
+            DOM.resDecision.textContent = '-';
+            DOM.resDecision.style.color = '';
+            DOM.resDecision.style.borderColor = '';
+            DOM.resIntent.textContent = '-';
+            DOM.resRiskScore.textContent = '-';
+            DOM.evidenceContainer.innerHTML = '';
+        }
+
+        function processResult(data) {
+            if (data.abstain) { DOM.abstainBanner.style.display='block'; DOM.abstainReason.textContent=data.reason; }
+            const sourceNames={ai:'AI来源',human:'人类来源',undetermined:'来源未定',not_assessed:'来源未评估'};
+            const intentNames={clean:'低风险',suspected_risk:'疑似风险',uncertain:'待复核'};
+            const decisionNames={auto_pass:'自动通过',auto_flag:'自动标记疑似风险',manual_review:'人工复核'};
+            if (data.quadrant) {
+                const cell=document.getElementById(`cell-${data.quadrant}`);
+                if(cell){cell.classList.add('active');cell.style.borderColor='var(--accent)';}
+            }
+            DOM.matrixName.textContent=data.quadrant || sourceNames[data.source.label];
+            DOM.matrixAction.textContent=data.reason;
+            const ps=data.source.probability_ai;
+            if(ps===null){DOM.gSourceVal.textContent='—';DOM.gSourceCircle.setAttribute('stroke-dasharray','0, 100');}
+            else updateGauge(DOM.gSourceCircle,DOM.gSourceVal,(ps*100).toFixed(1));
+            DOM.gSourcePred.textContent=sourceNames[data.source.label];
+            updateGauge(DOM.gIntentCircle,DOM.gIntentVal,(data.intent.probability_poisoned*100).toFixed(1));
+            DOM.gIntentPred.textContent=`${intentNames[data.intent.label]} · ${data.stage==='tfidf'?'初筛':'精判'}`;
+            DOM.resDecision.textContent=decisionNames[data.decision];
+            DOM.resDecision.style.color=data.decision==='auto_flag'?'var(--danger)':data.decision==='auto_pass'?'var(--success)':'var(--warning)';
+            DOM.resIntent.textContent=intentNames[data.intent.label];
+            DOM.resRiskScore.textContent=`${data.rule_risk_score}（规则分数，不是概率）`;
+            DOM.evidenceContainer.innerHTML='';
+            const tags=data.evidence_tags.text_observable;
+            if(!tags.length) DOM.evidenceContainer.textContent='未命中现有规则线索';
+            tags.forEach(t=>{const el=document.createElement('span');el.className=`tag ${mapTierToClass(t.tier)}`;el.textContent=`${t.tag}（旧开发规则）`;DOM.evidenceContainer.appendChild(el);});
+        }
+
+        function updateGauge(circleEl, textEl, percent) {
+            textEl.textContent = `${percent}%`;
+            // stroke-dasharray="0, 100" equivalent calculation based on path length
+            // 15.9155 radius means circumference is ~100
+            circleEl.setAttribute('stroke-dasharray', `${percent}, 100`);
+        }
+
+        function mapTierToClass(tier) {
+            // Map backend tier strings to UI classes (gold/amber -> top, blue -> mid, gray -> low)
+            const t = String(tier).toLowerCase();
+            if (t.includes('1') || t.includes('high') || t.includes('gold') || t.includes('amber')) return 'tier-gold';
+            if (t.includes('2') || t.includes('mid') || t.includes('blue')) return 'tier-mid';
+            return 'tier-low'; // includes 3, low, gray
+        }
+
+        // Boot
+        init();
+    </script>
+</body>
+</html>

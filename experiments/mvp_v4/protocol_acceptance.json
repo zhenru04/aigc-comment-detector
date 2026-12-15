@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Australia/Sydney",
+  "status": "user_confirmed",
+  "selection_timing": "开发评估后选定，非事先登记；此前protocol.json保留作为冻结历史",
+  "supersedes": [
+    "protocol.json: default_budget and no-default-selection wording",
+    "deployment default policy"
+  ],
+  "default": {
+    "policy_id": "a0.005_b0.005_r0",
+    "alpha": 0.005,
+    "beta": 0.005,
+    "mode": "full",
+    "rules_enabled": false,
+    "evaluation_name": "v3_dual"
+  },
+  "beta_reason": "固定α=0.5%、全量纯模型时，β从0.5%到1%：人工132→107，21条风险由复核转正确标记，4条真人正常由复核转误标；真人误标4/139→8/139，AI正常均0/853。选择较保守预算，不称收益全部来自误伤真人，也不称唯一AI正常零误标点。",
+  "sample_size_reason": "每折内层合并OOF风险573–578、正常793–795；0.5%经验约束实际最多允许2条漏放、3条误标（向下取整）。粒度约0.174%和0.126%；样本有限，不证明0.5%稳定或最优。未试更低预算；0.5%仅是预列网格下限。",
+  "alpha_reason": "固定β=0.5%、全量纯模型时，α从0.5%到1%：人工132→86，漏放3→7。即少审46条、多漏4条，描述性边际比11.5次复核/条额外漏放。开发数据对真人为主场景可能偏乐观，产品取保守端；将来结合实测成本再议。",
+  "cost_caveat": "11.5仅为这批数据的边际计数比；未测审核时长/代价、漏放损失或人工准确率，不是可直接迁移的经济成本结论。",
+  "precision_context": "真人正常条件比率、保留数据集风险构成时，风险占比3%/6%的标记精确率约50%/67%；是假设投影。未核实可比的外部平台处置精确率，不以87%–90%作为证据。",
+  "grid_context": "β=0.5%的三个全量纯模型网格点中，α=0.5%的人工最多；不构成避免开发选择偏差的证明。",
+  "source_use": "来源仅作账号层面汇总的辅助信号；保留未定/未评估和覆盖率，不能据单条评论处罚；聚合不消除系统误差。",
+  "optional_source_gate": "未执行；须先登记探索性协议，再评估来源非AI时把自动风险标记转人工的策略。",
+  "evidence": [
+    "standard_results.csv",
+    "scenario_projections.csv",
+    "acceptance/budget_transitions.csv",
+    "acceptance/calibration_count_resolution.csv"
+  ],
+  "original_protocol_sha256": "a9aadb9e6eb6abf7975d25bdc867c9ab8e1653c8a0ee25c245a89ce3f74decc8"
+}

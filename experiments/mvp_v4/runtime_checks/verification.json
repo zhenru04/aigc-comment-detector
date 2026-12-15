@@ -1,0 +1,101 @@
+{
+  "status": "passed",
+  "holdout_n": 343,
+  "actual_benchmark_predictions": 2744,
+  "api_predictions": 6,
+  "device": "cuda",
+  "runs": [
+    {
+      "repeat": 0,
+      "policy": "a0.005_b0.005_r0",
+      "mode": "full",
+      "n": 343,
+      "seconds": 5.697405600018101,
+      "roberta_calls": 343,
+      "mean_ms": 16.364199125751686,
+      "p95_ms": 20.6969799939543
+    },
+    {
+      "repeat": 0,
+      "policy": "a0.005_b0.005_r0",
+      "mode": "cascade",
+      "n": 343,
+      "seconds": 3.969791899988195,
+      "roberta_calls": 170,
+      "mean_ms": 11.371186880361554,
+      "p95_ms": 22.809659989434294
+    },
+    {
+      "repeat": 0,
+      "policy": "a0.005_b0.005_r1",
+      "mode": "full",
+      "n": 343,
+      "seconds": 6.3577210000075866,
+      "roberta_calls": 343,
+      "mean_ms": 18.245666764955562,
+      "p95_ms": 21.197409997694194
+    },
+    {
+      "repeat": 0,
+      "policy": "a0.005_b0.005_r1",
+      "mode": "cascade",
+      "n": 343,
+      "seconds": 4.089016600017203,
+      "roberta_calls": 171,
+      "mean_ms": 11.696073178435425,
+      "p95_ms": 23.196390000521202
+    },
+    {
+      "repeat": 1,
+      "policy": "a0.005_b0.005_r0",
+      "mode": "cascade",
+      "n": 343,
+      "seconds": 4.149366900004679,
+      "roberta_calls": 170,
+      "mean_ms": 11.864653936571662,
+      "p95_ms": 23.134749993914735
+    },
+    {
+      "repeat": 1,
+      "policy": "a0.005_b0.005_r0",
+      "mode": "full",
+      "n": 343,
+      "seconds": 6.251945900003193,
+      "roberta_calls": 343,
+      "mean_ms": 17.957943441066618,
+      "p95_ms": 21.450330002699047
+    },
+    {
+      "repeat": 1,
+      "policy": "a0.005_b0.005_r1",
+      "mode": "cascade",
+      "n": 343,
+      "seconds": 4.108110700006364,
+      "roberta_calls": 171,
+      "mean_ms": 11.77181078824649,
+      "p95_ms": 23.576980008510873
+    },
+    {
+      "repeat": 1,
+      "policy": "a0.005_b0.005_r1",
+      "mode": "full",
+      "n": 343,
+      "seconds": 6.001205000007758,
+      "roberta_calls": 343,
+      "mean_ms": 17.25017725888493,
+      "p95_ms": 20.731880018138323
+    }
+  ],
+  "checks": [
+    "deterministic_repeated_actions",
+    "actual_neural_calls",
+    "source_unknown_does_not_force_review",
+    "no_source_fabrication",
+    "actual_single_batch_equivalence",
+    "separate_audit_destinations",
+    "no_raw_text_in_audit",
+    "original_inputs_preserved"
+  ],
+  "limits": "warm serial batch1, excludes loading, not production concurrency; holdout reused for development",
+  "timing_policy_selection": "lexicographic first budget in each rule setting, not outer-performance selection"
+}

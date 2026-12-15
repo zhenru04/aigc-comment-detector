@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "standard_rows": 144,
+  "risk_scenario_rows": 864,
+  "source_scenario_rows": 384,
+  "python_tests_passed": 13,
+  "frontend_node_checks": "passed",
+  "checks": [
+    "all_grid_counts_reconciled_to_action_ids",
+    "human_subgroup_rates",
+    "source_evaluated_class_denominators",
+    "source_prior_projection_equivalence",
+    "budget_transition_counts",
+    "cascade_review_subgroups",
+    "source_artifact_hashes_preserved",
+    "deployed_thresholds_unchanged",
+    "confirmed_default_and_footer_API_consistent",
+    "frozen_training_code_and_weights_verified",
+    "report_links"
+  ],
+  "training_or_model_inference_this_update": false,
+  "browser_opened": false
+}

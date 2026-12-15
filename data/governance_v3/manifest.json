@@ -1,0 +1,53 @@
+{
+  "version": "v3",
+  "raw_input_n": 2241,
+  "filtered_n": 1711,
+  "deduplicated_n": 1711,
+  "exact_removed": 0,
+  "conflict_quarantined": 0,
+  "quadrants": {
+    "Q2": 853,
+    "Q1": 705,
+    "Q4": 139,
+    "Q3": 14
+  },
+  "generators": {
+    "doubao": 330,
+    "qwen": 323,
+    "gemini": 299,
+    "claude": 213,
+    "deepseek": 211,
+    "chatgpt": 182,
+    "human_collected": 153
+  },
+  "brand_changed_rows": {
+    "ai": 500,
+    "human": 18
+  },
+  "old_clusters": 1616,
+  "semantic_clusters": 1623,
+  "conservative_split_clusters": 1613,
+  "linked_pairs_added": 3,
+  "linked_pairs_removed": 13,
+  "outer_fold_moved_rows": 4,
+  "outer_fold_counts": {
+    "1": 343,
+    "2": 343,
+    "3": 345,
+    "4": 339,
+    "5": 341
+  },
+  "split_policy": "union old and new grouping, majority previous fold per connected component; smallest fold breaks ties; minimizes moved samples per component",
+  "input_sha256": "c97a2fd4a2a0148edd75d070b78b841a1ea5eba4f0f0a4ec7b835597bfc0e400",
+  "data_sha256": "be30823519bec99d3335cf709843a8246809115ffe7ee7ee71f692a1145ed422",
+  "brand_policy_sha256": "837f66a96b36f2650c07244ee66666e11031d338df2554fc2b3a6fa21e4a70a4",
+  "fold_sha256": "8d97c9521588ce1b3d9696cd15d865422384f93c485f117e0c6ef5aa59e5b7ef",
+  "embedding_revision": "7999e1d3359715c523056ef9478215996d62a620",
+  "governance_seconds": 33.526567100023385,
+  "frozen": true,
+  "labels": "retained original; no selection by outer errors; no new data",
+  "thresholds": {
+    "jaccard": 0.7,
+    "cosine": 0.9
+  }
+}

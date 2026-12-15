@@ -1,0 +1,56 @@
+{
+  "frozen_at_utc": "2026-12-08T08:33:40.819907+00:00",
+  "version": "v3",
+  "evaluation_label": "同一批数据复用，属于开发评估",
+  "base": "models--hfl--chinese-roberta-wwm-ext\\snapshots\\5c58d0b8ec1d9014354d691c538661bf00bfdb44",
+  "seed": 42,
+  "lrs": [
+    1e-05,
+    2e-05
+  ],
+  "max_epochs": 12,
+  "early_stop_patience": 2,
+  "early_stop_min_delta": 1e-05,
+  "architecture": "original pretrained base; last two encoder layers + heads; batch 16, max tokens 256, dropout .3, AdamW decay .01",
+  "loss": "unchanged: .5 source CE + .5 intent CE; inverse frequency per head for weighted; source-only control retains v2 sampling and unweighted source CE",
+  "methods": [
+    "roberta_weighted",
+    "tfidf",
+    "roberta_source_control"
+  ],
+  "no_rerun": [
+    "undersample",
+    "stylometric",
+    "LOGO"
+  ],
+  "bugfix_policy": "adopt explicit-brand fix regardless of score direction; no data acquisition, error-based deletion or relabeling",
+  "brand_policy": "data/governance_v3/brand_policy.json",
+  "brand_audit": "data/governance_v3/brand_audit.csv",
+  "data_sha256": "be30823519bec99d3335cf709843a8246809115ffe7ee7ee71f692a1145ed422",
+  "brand_policy_sha256": "837f66a96b36f2650c07244ee66666e11031d338df2554fc2b3a6fa21e4a70a4",
+  "fold_sha256": "8d97c9521588ce1b3d9696cd15d865422384f93c485f117e0c6ef5aa59e5b7ef",
+  "outer": "preserve v2 assignments; union old/new clusters; majority-fold assignment minimizes moves; ties smallest fold",
+  "inner": "StratifiedGroupKFold(3, shuffle=True, seed=42+outerfold). For each held-out calibration fold, remaining pool split grouped 5-way to retain first valid early-stop fold (~20%); calibration fold never used for early stop or LR selection. TFIDF uses full remaining pool.",
+  "calibration": "pooled cross-fitted logits covering EVERY outer-training row exactly once; one temperature per trained head; temperatures and thresholds use same pooled OOF; remaining selection optimism acknowledged",
+  "thresholds": {
+    "source": "smallest score cutoff with empirical human FPR <= .05, no interpolation; all ties respected",
+    "rejection": "highest coverage with accepted error <= .05; source-only error for control, joint error for dual; infeasible => reject all",
+    "targets_are_product_parameters": true
+  },
+  "final_refit": "fresh base on all outer training rows; LR majority of three inner choices (larger LR breaks tie), epoch rounded median best_epoch of inner fits selecting that LR; preserve 12-epoch scheduler horizon. No outer-test selection. Early stopping only inner fits; refit budget fixed from them.",
+  "calibration_transfer_limit": "OOF logits from smaller training sets; final refit score distribution can shift; no promised test FPR bound",
+  "rules": "unchanged; evaluate both modes; enable demo fusion only if pooled calibration intent macro F1 strictly improves; no source-only intent fusion",
+  "demo": "retain v2 heldout IDs, expand to whole conservative v3 groups; remaining pool uses same crossfit+refit; holdout predictions audit-only, no reported CV score",
+  "time_reporting": "per inner fit and final refit wall clock + per epoch train/validation seconds; incremental inner3-fold cost vs saved v2 per-epoch totals explicitly non-identical workloads",
+  "reference": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TunedThresholdClassifierCV.html",
+  "code_hashes": {
+    "scripts/v3/experiment.py": "eb8be44e72b96ac61474fd9daf2cba2cda42ac39071d4a644432021f1dd31bc1",
+    "scripts/v3/govern.py": "add3bc64d427d980cec5d3f1c32e2b5f67380c694d99fd2f1e9ccbe6c4dac211",
+    "backend/preprocessing_v3.py": "493d58baafa5f996b968094e97741f82235993730a594646eca6e84188d1e260",
+    "scripts/experiment_v2.py": "766cd59a21957b50076df02c81933d113984eb238d95abf8e0619c86932302b0",
+    "scripts/govern_v2.py": "f8a9f9c4ba0bd9e3c6b088103dbc6bd0444b7e199e6acd025a94be8ac01b56c8",
+    "backend/model_def.py": "222f692acd84d5fb3d285d615a47133404f9165fdd4d758b4968f71a356db0c6",
+    "backend/rule_engine.py": "3fd1423de6f65b92f97751e2bc710fbb7f08070826f8837238d89568f811359f",
+    "scripts/stylometric_features_v2.py": "4627626d2a3f4a98fc2cfcd96797489db0917fb2f0550b9198d4f18d1087b525"
+  }
+}
